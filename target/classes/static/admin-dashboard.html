@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="bg-light">
+    <!-- Sidebar -->
+    <div class="sidebar shadow-sm">
+        <div class="d-flex align-items-center mb-5">
+            <i class="bi bi-qr-code-scan fs-2 text-primary me-3"></i>
+            <h4 class="fw-bold mb-0 text-white">Smart Attend</h4>
+        </div>
+
+        <nav class="nav flex-column">
+            <a href="#" class="nav-link-custom active">
+                <i class="bi bi-speedometer2 me-3"></i> Overview
+            </a>
+            <a href="#" class="nav-link-custom" data-bs-toggle="modal" data-bs-target="#qrModal">
+                <i class="bi bi-qr-code me-3"></i> Generate QR
+            </a>
+            <a href="#" class="nav-link-custom" data-bs-toggle="modal" data-bs-target="#addClassModal">
+                <i class="bi bi-plus-circle me-3"></i> Add Class
+            </a>
+            <a href="#" class="nav-link-custom" onclick="downloadReport()">
+                <i class="bi bi-file-earmark-excel me-3"></i> Reports
+            </a>
+            <hr class="text-secondary my-4">
+            <a href="#" class="nav-link-custom text-danger" onclick="logout()">
+                <i class="bi bi-box-arrow-left me-3"></i> Logout
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="d-flex justify-content-between align-items-center mb-5">
+            <h2 class="fw-bold mb-0">Management Overview</h2>
+            <div class="d-flex align-items-center">
+                <div class="me-3 text-end d-none d-md-block">
+                    <div class="fw-bold" id="adminName">Administrator</div>
+                    <div class="text-muted small">System Controller</div>
+                </div>
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 45px; height: 45px;">
+                    <i class="bi bi-person-fill fs-5"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="card stat-card shadow-sm p-4 animate-fade">
+                    <div class="card-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-people fs-4"></i>
+                    </div>
+                    <h6 class="text-muted small fw-semibold mb-1">Total Students</h6>
+                    <h3 class="fw-bold mb-0" id="totalStudents">0</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card shadow-sm p-4 animate-fade" style="transition-delay: 0.1s;">
+                    <div class="card-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-book fs-4"></i>
+                    </div>
+                    <h6 class="text-muted small fw-semibold mb-1">Active Classes</h6>
+                    <h3 class="fw-bold mb-0" id="totalClasses">0</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card shadow-sm p-4 animate-fade" style="transition-delay: 0.2s;">
+                    <div class="card-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-clock-history fs-4"></i>
+                    </div>
+                    <h6 class="text-muted small fw-semibold mb-1">Live Sessions</h6>
+                    <h3 class="fw-bold mb-0">3</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card shadow-sm p-4 animate-fade" style="transition-delay: 0.3s;">
+                    <div class="card-icon bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-check2-all fs-4"></i>
+                    </div>
+                    <h6 class="text-muted small fw-semibold mb-1">Avg. Attendance</h6>
+                    <h3 class="fw-bold mb-0">88%</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-12">
+                <div class="card shadow-sm border-0 rounded-4 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Student Enrollment</h5>
+                        <button class="btn btn-outline-primary btn-sm rounded-pill px-4">View All</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="studentsTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0">Student ID</th>
+                                    <th class="border-0">Name</th>
+                                    <th class="border-0">Email</th>
+                                    <th class="border-0">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div class="modal fade" id="qrModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="fw-bold">Generate QR Session</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted">Select Class</label>
+                        <select id="classSelect"
+                            class="form-select form-select-lg rounded-3 bg-light border-0"></select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted">Session Duration (Minutes)</label>
+                        <input type="number" id="qrDuration"
+                            class="form-control form-control-lg rounded-3 bg-light border-0" value="30">
+                    </div>
+                    <button class="btn btn-primary d-block w-100 rounded-pill py-3 fw-bold shadow"
+                        onclick="generateQR()">Initialize QR Code</button>
+                    <div id="qrResult" class="text-center mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Class Modal -->
+    <div class="modal fade" id="addClassModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="fw-bold">Register New Class</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted">Class / Module Name</label>
+                        <input type="text" id="newClassName"
+                            class="form-control form-control-lg rounded-3 bg-light border-0"
+                            placeholder="e.g. Computer Networks">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted">Professor Name</label>
+                        <input type="text" id="newTeacherName"
+                            class="form-control form-control-lg rounded-3 bg-light border-0"
+                            placeholder="e.g. Dr. Richards">
+                    </div>
+                    <button class="btn btn-success d-block w-100 rounded-pill py-3 fw-bold shadow"
+                        onclick="addNewClass()">Create Class Session</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+
+</html>
