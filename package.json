@@ -1,0 +1,7 @@
+{
+  "name": "student-attendance-system",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'No build step required for static files in src/main/resources/static'"
+  }
+}
